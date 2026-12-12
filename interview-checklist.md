@@ -35,11 +35,13 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
+Module-1:
+1.The archetecture is simple like it contains api of gemini which fetch data from gemini
+and gets reply back from it and fuction named as call gemini.
 2.
 3.
-4.
-5.
+4. It allows only 3 tries and throws message of getting limit reached or sometimes network issue cause itrruption in between communication so it also shows a error message amd as a solution we have to check network.
+5. So basically our private keys only store in env file and it will never be shared across any where it should be kept scecrete and any other data can be shared and relevant changes should be grant.
 6.
-7.
-8.
+7. So whenever we give any input it will be procced and consumes some tokens and produce a output which consumes more tokens as comapre to input and it takes time to get reply from Api that which fetch data from gemini and that takes time to came back.
+8.In this module we build basic thing like how we are gone implement things like requirements , planning and code implentation plan and all stuff. we store things in git repo.
