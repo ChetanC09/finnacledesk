@@ -67,7 +67,43 @@ def search(question: str) -> List[dict]:
     with rule_id, title, text and source (from the passage's metadata), and score: how close it is,
     from 0 to 1, which is 1 minus the cosine distance Chroma returns.
     """
-    raise NotImplementedError("Module 2: fill in search()")
+    # Get the question embedding
+    vector = embed_question(question)
+    
+    # Open the Chroma collection
+    collection = open_collection()
+    
+    # Query for TOP_K closest passages
+    results = collection.query(
+        query_embeddings=[vector],
+        n_results=TOP_K
+    )
+    
+    # Build list of passage dicts from results
+    passages = []
+    
+    # Chroma returns lists of lists (one list per query)
+    ids = results["ids"][0]
+    distances = results["distances"][0]
+    metadatas = results["metadatas"][0]
+    
+    for i in range(len(ids)):
+        metadata = metadatas[i]
+        distance = distances[i]
+        
+        # Calculate score: 1 - distance, clamped to [0, 1]
+        score = max(0.0, min(1.0, 1.0 - distance))
+        
+        passage = {
+            "rule_id": metadata["rule_id"],
+            "title": metadata["title"],
+            "text": metadata["text"],
+            "source": metadata["source"],
+            "score": score
+        }
+        passages.append(passage)
+    
+    return passages
 
 
 def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
@@ -76,4 +112,14 @@ def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
     A rule ID the search didn't find (for example a made-up FIN-099) is never in the list, so the desk
     never shows it as a source.
     """
-    raise NotImplementedError("Module 2: fill in found_rule_ids()")
+    # Extract all rule IDs from the reply using the RULE_ID pattern
+    reply_ids = RULE_ID.findall(reply)
+    
+    # Build set of rule IDs that the search actually found
+    found_ids = {p["rule_id"] for p in passages}
+    
+    # Keep only IDs that appear in both, preserving first-mention order and removing duplicates
+    # dict.fromkeys() preserves insertion order and removes duplicates (Python 3.7+)
+    filtered_ids = [rule_id for rule_id in dict.fromkeys(reply_ids) if rule_id in found_ids]
+    
+    return filtered_ids
