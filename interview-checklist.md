@@ -45,3 +45,9 @@ and gets reply back from it and fuction named as call gemini.
 6.
 7. So whenever we give any input it will be procced and consumes some tokens and produce a output which consumes more tokens as comapre to input and it takes time to get reply from Api that which fetch data from gemini and that takes time to came back.
 8.In this module we build basic thing like how we are gone implement things like requirements , planning and code implentation plan and all stuff. we store things in git repo.
+
+Module 02:
+
+2: Ai uses RAG implementation , It gives the result with citation that contains which rule (ands its rule id ) is consider to get the answer and validate it
+6: Cosines for find most relevant passages  , Embeddings for convert text to comparable vectors and regex filtering for ensures citation accuracy (guardrail against hallucinations).
+8: I followed thr G.U.I.D.E in the classroom for workflow and wrote the requiremnets question answers also execution plan , code planning and its execution also did, verifying with pytest, build_index.py, CLI queries, and check.py before committing.
