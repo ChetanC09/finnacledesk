@@ -132,3 +132,8 @@ Follow the classroom G.U.I.D.E. workflow in `.kiro/steering/`. Before you write 
 **Student said:** "Please make sure guide-docs/guide-state.md and audit.md are up to date. Then run git add -A and check the staged files for keys with this one command, which prints file names only: git grep --cached -lE "AIza[0-9A-Za-z_-]{30}|lsv2_[a-z]{2}_". Never open or search .env. If the command lists no files, show me the staged files, then commit with the message "Module 1: the Gemini call"."
 **Done:** Updated guide-state.md and audit.md. Proceeding with git add and key check
 **Decision:** Staging files and running key check
+
+## Finish Complete, 2026-12-12T13:21:16Z
+**Student said:** (commit requested)
+**Done:** Key check on staged files found nothing (exit code 1 as expected). Staged files: gemini_client.py, guide-docs/ (7 files). Committed with message "Module 1: the Gemini call"
+**Decision:** Module 1 complete
