@@ -80,3 +80,18 @@ Module 03 b:
 7. A typical claims question takes two AI calls: one to request the claims tool and another to write the answer using the tool result. The tool reads a local CSV and adds no AI cost. The notes estimate around two seconds and about $0.000027 for a typical answer; a question needing both handbook and claims information may take three calls and cost more. The four-call limit caps how long the agent can keep calling the model. These are estimates, so I’d use the evaluation report’s measured token, cost, and latency figures when reporting actual results.
 
 8. I built guard.py to refuse requests about other employees and agent.py to run the LangGraph model-and-tool loop. The MCP runtime, tool helpers, handler, and locked tests were provided. I used the G.U.I.D.E. workflow to write requirements and plans, implement the changes, and check them against the tests. I fixed a naming conflict around tool_step and made sure conversation history appends instead of being replaced. The notes say all 12 tests passed and the work was committed as f62b0f7. One recommendation I adapted was sorting claims by submission date; I used expense date to match the requirement.
+
+
+Module 04:
+
+3.
+In Module 4, the AI reads the receipt, but it doesn’t decide whether a claim is approved. That decision is made by decide_claim() using fixed rules for meal limits, deadlines, and duplicate claims. The function gets the information it needs as inputs and doesn’t call the AI or reach out to files, databases, or the clock itself. If a receipt contains instructions such as “pre-approved” or “pay now,” those are caught earlier and sent for manager review. This keeps the financial decision in predictable, testable code.
+
+6.
+For duplicate detection, I build a set of vendor and date pairs from the employee’s earlier claims. I normalize vendor names first, so variations like “Cafe Aroma” and “CAFE AROMA” match. Then I can quickly check whether the current claim’s vendor and date are already in the set. This keeps the check efficient as claim history grows and avoids repeatedly searching through every earlier claim.
+
+7.
+In the Module 4 integration test, reading a receipt took about 1.6 seconds and used 1,533 tokens. Once I confirmed the claim, filing it took about 0.01 seconds and used no tokens, because the decision runs in Python rather than through the AI. The exact AI cost depends on the model; LangSmith can show the measured cost. The main idea is that AI is used to read the receipt, while the claim decision itself is fast and costs nothing to run.
+
+8.
+I built decide_claim() in claim_rules.py to apply the meal limit, deadline, and duplicate rules and return a decision. The receipt reader, claims store, and locked tests were already provided. I followed the G.U.I.D.E. workflow: wrote the requirements and plans, implemented the decision logic, and checked it with the tests. I kept the change focused on the requested file. Kiro suggested consistent rupee formatting, which I used in the check messages; I left a formatting helper for later to keep the scope small.
