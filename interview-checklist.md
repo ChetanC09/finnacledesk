@@ -51,3 +51,20 @@ Module 02:
 2: Ai uses RAG implementation , It gives the result with citation that contains which rule (ands its rule id ) is consider to get the answer and validate it
 6: Cosines for find most relevant passages  , Embeddings for convert text to comparable vectors and regex filtering for ensures citation accuracy (guardrail against hallucinations).
 8: I followed thr G.U.I.D.E in the classroom for workflow and wrote the requiremnets question answers also execution plan , code planning and its execution also did, verifying with pytest, build_index.py, CLI queries, and check.py before committing.
+
+Module  3a:
+1.
+A message starts on chat page and goes to FastAPI server then to handle() and which coordinates request. In Module 3a, I built the claims tool in a separate MCP server; the agent that calls it comes in Module 3b. The tool reads the asker’s ID from request metadata and returns only that employee’s claims.
+Keeping the tool separate lets it follow a standard protocol and keeps its lifecycle independent from the chat server.The MCP runtime manages a fresh session for each message and handles async execution and tracing. I kept the project simple synthetic CSV data is enough at this scale, so a database, cache, authentication system, and approval workflow would add work without helping this module.The tool doesn’t approve claims and approval belongs in the manager’s workflow.
+
+3.
+The claims tool can’t fetch another employee’s claims. It has no employee ID input, and the asker’s ID comes from request metadata supplied by the desk.The tool filters the CSV in code before returning anything, so the model never receives other employees’ claims.If the asker ID is missing, the tool fails instead of returning unfiltered data.In the full build, the handler also refuses requests about another employee before making an AI call, and the agent stops after four AI calls.The model can report a claim’s status, but it can’t approve it; that decision stays with the manager.
+
+5.
+The model gets the tool’s name and description, its empty input schema, and the claims returned for the asker. It needs those to choose the tool and answer accurately.The asker ID stays in request metadata, outside the model’s conversation and tool arguments.The tool returns only the asker’s claims, so other employees’ data isn’t sent to the model or included in its traces.The project uses made-up employee and claim data. Any API keys belong in .env, never in the conversation.
+
+7.
+In Module 3a, there’s no AI call: the tool reads and filters a small local CSV, so the tool call costs nothing and takes only milliseconds.A claims answer in Module 3b usually needs two AI calls: one to choose the tool, then another to turn its result into a reply.The tool runs between those calls and adds no model cost. A third AI call can happen if the model needs another tool round.The pasted notes estimate roughly 1–4 seconds and a tiny cost for two calls, but those are estimates. I’d use the actual token, cost, and latency lines in the evaluation report for measured results.
+
+8.
+In Module 3a, I added one MCP tool that reads the asker from metadata, returns only their claims, and sorts them by expense date.The MCP server pattern, runtime, test file, and synthetic CSV data were already provided; I changed server.py.I followed the project’s requirements and plan, then ran the tests and checked the tool for two employees.I also checked the staged files for API keys before committing the Module 3a change.One recommendation I changed was sorting by submission date. The requirement said to sort by expense date, so I followed that instead.
