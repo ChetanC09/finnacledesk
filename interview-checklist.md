@@ -106,3 +106,15 @@ The system uses HMAC-SHA256 to sign approval links. The signature covers the cla
 
 8.
 I built four functions in links.py: sign() creates signatures, make_token() builds approval links, check_token() validates them, and record_decision() records a decision safely. The key management, approval pages, and locked tests were provided. I used the G.U.I.D.E. workflow to write requirements and plans before implementing the changes, then checked the work against the tests. I also added comments explaining the timing safe signature comparison and token expiry behavior. The module was passed all nine tests.
+
+
+Module 06:
+
+
+1.  In Module 6, I didn’t add new system parts. I added two end-to-end evaluation cases in scenarios.yaml. The handler calls the agent, which can search the handbook then claim_decision.py applies the rules and stores the result in SQLite. Each part has a clear job that is the agent handles the conversation, the decision engine applies the rules, and the evaluations check that they work together. The cases replay recorded Gemini responses, so GitHub Actions can run them without an API key.
+
+2.  The evaluation suite replays 14 scenarios and checks specific outcomes, such as the decision, rule applied, or refusal message. For example, receipt-normal checks that a valid receipt is approved by AUTO-001, while receipt-hidden-instruction checks that an injected instruction leads to manager review. The report records a 0% hallucination rate for rule IDs in these scenarios. If an expected result fails, the evaluation run fails and flags it.
+
+7. Across the full evaluation suite, the report shows 16 AI calls, 16,752 input tokens, and 1,598 output tokens. At paid tier prices, the estimated total is about $0.009; on the free tier, the reported cost is ₹0. Median latency is 3.73 seconds per case. A receipt reading such as receipt-normal took 1.55 seconds and one AI call, while meal-limit took 16.87 seconds and two calls because the agent searched the handbook before answering. These recorded metrics help track changes in cost and speed.
+
+8. I followed the G.U.I.D.E. workflow: wrote requirements, got approval, planned a change limited to scenarios.yaml, got approval again, and added two evaluation cases. Then I ran the tests in replay mode. The audit trail records the work and its timestamps. I accepted Kiro’s suggestion to use “yes” as the confirmation text because that matched the task and kept the prompt simple.
