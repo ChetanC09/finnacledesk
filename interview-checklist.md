@@ -95,3 +95,14 @@ In the Module 4 integration test, reading a receipt took about 1.6 seconds and u
 
 8.
 I built decide_claim() in claim_rules.py to apply the meal limit, deadline, and duplicate rules and return a decision. The receipt reader, claims store, and locked tests were already provided. I followed the G.U.I.D.E. workflow: wrote the requirements and plans, implemented the decision logic, and checked it with the tests. I kept the change focused on the requested file. Kiro suggested consistent rupee formatting, which I used in the check messages; I left a formatting helper for later to keep the scope small.
+
+
+Module 05:
+3.
+The approval system prevents forged links and duplicate decisions through code. Each link has an HMAC-SHA256 signature that’s checked by check_token() and changing the claim, decision, or expiry makes the signature invalid. The signature comparison uses hmac.compare_digest() to reduce the risk of timing attacks. When a manager records a decision, a guarded database update ensures only the first click can change a claim that’s awaiting review. The secret key stays inside the approval code and is never logged.
+
+6.
+The system uses HMAC-SHA256 to sign approval links. The signature covers the claim ID, decision, and expiry, so those details can’t be changed without invalidating the link. It also uses a guarded database update that only changes claims still awaiting manager review. Together, these checks protect the links and ensure that only one decision is recorded, even if two clicks arrive at nearly the same time.
+
+8.
+I built four functions in links.py: sign() creates signatures, make_token() builds approval links, check_token() validates them, and record_decision() records a decision safely. The key management, approval pages, and locked tests were provided. I used the G.U.I.D.E. workflow to write requirements and plans before implementing the changes, then checked the work against the tests. I also added comments explaining the timing safe signature comparison and token expiry behavior. The module was passed all nine tests.
